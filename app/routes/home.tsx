@@ -1,13 +1,18 @@
-import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
+import { redirect } from "react-router";
 
-export function meta({}: Route.MetaArgs) {
+import { isAuthenticatedFromRequest } from "../auth/token";
+
+export function meta() {
   return [
-    { title: "New React Router App" },
-    { name: "description", content: "Welcome to React Router!" },
+    { title: "SportSee" },
+    { name: "description", content: "Redirection d'entree de l'application SportSee." },
   ];
 }
 
+export async function loader({ request }: { request: Request }) {
+  throw redirect(isAuthenticatedFromRequest(request) ? "/dashboard" : "/login");
+}
+
 export default function Home() {
-  return <Welcome />;
+  return null;
 }

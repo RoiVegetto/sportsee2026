@@ -1,14 +1,62 @@
 import {
+  data,
+  type LoaderFunctionArgs,
   isRouteErrorResponse,
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLoaderData,
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { clearAuthCookie } from "./auth/token";
+import { AppProvider } from "./context/AppContext";
+import { ApiAuthError, getAuthTokenFromRequest, getUserInfo } from "./lib/api.server";
 import "./app.css";
+
+export async function loader({ request }: LoaderFunctionArgs) {
+  const token = getAuthTokenFromRequest(request);
+
+  if (!token) {
+    return {
+      initialState: {
+        isAuthenticated: false,
+        userProfile: null,
+      },
+    };
+  }
+
+  try {
+    const userInfo = await getUserInfo(token);
+
+    return {
+      initialState: {
+        isAuthenticated: true,
+        userProfile: userInfo.profile,
+      },
+    };
+  } catch (error) {
+    if (error instanceof ApiAuthError) {
+      return data(
+        {
+          initialState: {
+            isAuthenticated: false,
+            userProfile: null,
+          },
+        },
+        {
+          headers: {
+            "Set-Cookie": clearAuthCookie(),
+          },
+        },
+      );
+    }
+
+    throw error;
+  }
+}
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -19,7 +67,7 @@ export const links: Route.LinksFunction = () => [
   },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap",
   },
 ];
 
@@ -42,7 +90,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  const { initialState } = useLoaderData<typeof loader>();
+
+  return (
+    <AppProvider initialState={initialState}>
+      <Outlet />
+    </AppProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
@@ -62,11 +116,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
+    <main className="error-page">
       <h1>{message}</h1>
       <p>{details}</p>
       {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
+        <pre className="error-stack">
           <code>{stack}</code>
         </pre>
       )}
