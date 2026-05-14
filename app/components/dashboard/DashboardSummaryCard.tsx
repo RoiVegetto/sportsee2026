@@ -24,9 +24,12 @@ export function DashboardSummaryCard({ profile, totalDistance }: DashboardSummar
       <div className="summary-distance">
         <span>Distance totale parcourue</span>
         <div className="distance-badge">
-          <span className="distance-badge-icon" aria-hidden>
-            ✶
-          </span>
+          <img
+            src="/success.png"
+            alt=""
+            className="distance-badge-icon"
+            aria-hidden
+          />
           <span>{totalDistance} km</span>
         </div>
       </div>

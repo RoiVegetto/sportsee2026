@@ -6,7 +6,7 @@ import { AppShell } from "../components/AppShell";
 import { DashboardSummaryCard } from "../components/dashboard/DashboardSummaryCard";
 import { PerformanceChartsSection } from "../components/dashboard/PerformanceChartsSection";
 import { WeeklySummarySection } from "../components/dashboard/WeeklySummarySection";
-import { ApiAuthError, getUserActivity, getUserInfo } from "../lib/api.server";
+import { ApiAuthError, ApiRequestError, getUserActivity, getUserInfo } from "../lib/api.server";
 import { buildDashboardWeeks, getAverageHeartRate } from "../lib/dashboard";
 
 function toIsoDate(value = new Date()): string {
@@ -47,7 +47,11 @@ export async function loader({ request }: { request: Request }) {
       });
     }
 
-    throw error;
+    if (error instanceof ApiRequestError) {
+      throw redirect("/not-found");
+    }
+
+    throw redirect("/not-found");
   }
 }
 

@@ -13,7 +13,7 @@ import {
 import type { Route } from "./+types/root";
 import { clearAuthCookie, getAuthSessionFromRequest } from "./auth/token";
 import { AppProvider } from "./context/AppContext";
-import { ApiAuthError, getUserInfo } from "./lib/api.server";
+import { ApiAuthError, ApiRequestError, getUserInfo } from "./lib/api.server";
 import "./app.css";
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -55,7 +55,35 @@ export async function loader({ request }: LoaderFunctionArgs) {
       );
     }
 
-    throw error;
+    if (error instanceof ApiRequestError) {
+      return data(
+        {
+          initialState: {
+            isAuthenticated: false,
+            userProfile: null,
+          },
+        },
+        {
+          headers: {
+            "Set-Cookie": clearAuthCookie(),
+          },
+        },
+      );
+    }
+
+    return data(
+      {
+        initialState: {
+          isAuthenticated: false,
+          userProfile: null,
+        },
+      },
+      {
+        headers: {
+          "Set-Cookie": clearAuthCookie(),
+        },
+      },
+    );
   }
 }
 

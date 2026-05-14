@@ -34,6 +34,24 @@ npm run dev
 
 Your application will be available at `http://localhost:5173`.
 
+## Data Source Switch (API <-> Mock)
+
+The app can run with real backend data or local mock data.
+
+- `SPORTSEE_DATA_SOURCE=api` uses backend endpoints (default)
+- `SPORTSEE_DATA_SOURCE=mock` uses local mocks from `app/mocks/sportSeeMock.ts`
+
+Optional backend URL override:
+
+- `SPORTSEE_API_URL=http://localhost:8000`
+
+Example `.env`:
+
+```bash
+SPORTSEE_DATA_SOURCE=mock
+SPORTSEE_API_URL=http://localhost:8000
+```
+
 ## Building for Production
 
 Create a production build:

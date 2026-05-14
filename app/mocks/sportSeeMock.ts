@@ -82,7 +82,7 @@ export const mockUserProfile: UserProfile = {
   weight: 60,
   height: 165,
   gender: "female",
-  profilePicture: "http://localhost:8000/images/sophie.jpg",
+  profilePicture: "../public/images/sophie.jpg",
 };
 
 export const mockUsers: MockUserRecord[] = [
@@ -104,7 +104,7 @@ export const mockUsers: MockUserRecord[] = [
       weight: 62,
       height: 170,
       gender: "female",
-      profilePicture: "http://localhost:8000/images/emma.jpg",
+      profilePicture: "../public/images/emma.jpg",
     },
   },
   {
@@ -119,7 +119,7 @@ export const mockUsers: MockUserRecord[] = [
       weight: 85,
       height: 180,
       gender: "male",
-      profilePicture: "http://localhost:8000/images/marc.jpg",
+      profilePicture: "../public/images/marc.jpg",
     },
   },
 ];

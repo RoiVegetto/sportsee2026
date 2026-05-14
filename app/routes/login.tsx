@@ -44,7 +44,18 @@ export async function action({ request }: { request: Request }) {
       );
     }
 
-    throw error;
+    if (error instanceof ApiRequestError && error.status === 503) {
+      return data<LoginActionData>(
+        { error: error.message },
+        { status: 503 },
+      );
+    }
+
+    if (error instanceof ApiRequestError) {
+      throw redirect("/not-found");
+    }
+
+    throw redirect("/not-found");
   }
 }
 

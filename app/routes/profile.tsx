@@ -4,7 +4,7 @@ import { clearAuthCookie, getAuthSessionFromRequest } from "../auth/token";
 import { AppShell } from "../components/AppShell";
 import { ProfileInfoSection } from "../components/profile/ProfileInfoSection";
 import { ProfileStatsSection } from "../components/profile/ProfileStatsSection";
-import { ApiAuthError, getUserActivity, getUserInfo } from "../lib/api.server";
+import { ApiAuthError, ApiRequestError, getUserActivity, getUserInfo } from "../lib/api.server";
 import { countCaloriesBurned, countRestDays } from "../lib/dashboard";
 
 function toIsoDate(value = new Date()): string {
@@ -43,7 +43,11 @@ export async function loader({ request }: { request: Request }) {
       });
     }
 
-    throw error;
+    if (error instanceof ApiRequestError) {
+      throw redirect("/not-found");
+    }
+
+    throw redirect("/not-found");
   }
 }
 
